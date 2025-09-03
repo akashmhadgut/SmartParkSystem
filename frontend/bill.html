@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parking Receipt | SmartPark</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --primary-color: #4361ee;
+        --primary-dark: #3a56d4;
+        --secondary-color: #06d6a0;
+        --secondary-light: #e8fcf6;
+        --text-color: #2b2d42;
+        --text-light: #6c757d;
+        --white: #ffffff;
+        --light-gray: #f8f9fa;
+        --gray: #e9ecef;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        --transition: all 0.3s ease;
+        --border-radius: 12px;
+        --card-border-radius: 16px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        color: var(--text-color);
+        line-height: 1.6;
+        background-color: var(--light-gray);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Navbar */
+    .navbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 5%;
+        background-color: var(--white);
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .logo-icon {
+        margin-right: 8px;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 30px;
+        list-style: none;
+    }
+
+    .nav-links a {
+        font-weight: 500;
+        transition: var(--transition);
+        text-decoration: none;
+        color: var(--text-color);
+    }
+
+    .nav-links a:hover {
+        color: var(--primary-color);
+    }
+
+    .auth-buttons {
+        display: flex;
+        gap: 15px;
+    }
+
+    .dashboard-btn {
+        background-color: var(--secondary-color);
+        color: white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        font-weight: 600;
+        display: inline-block;
+        text-decoration: none;
+        transition: background-color 0.3s;
+    }
+    
+    .dashboard-btn:hover {
+        background-color: #04b884;
+    }
+
+    .hamburger {
+        display: none;
+        cursor: pointer;
+    }
+
+    .bar {
+        display: block;
+        width: 25px;
+        height: 3px;
+        margin: 5px auto;
+        background-color: var(--text-color);
+        transition: var(--transition);
+    }
+
+    main {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 20px;
+    }
+
+    .receipt-container {
+        background: var(--white);
+        width: 100%;
+        max-width: 600px;
+        border-radius: var(--card-border-radius);
+        box-shadow: var(--shadow);
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .receipt-container::before {
+        content: '';
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 50%;
+        top: -75px;
+        right: -75px;
+        filter: blur(40px);
+        opacity: 0.1;
+    }
+
+    .receipt-header {
+        text-align: center;
+        margin-bottom: 30px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .receipt-header h2 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, var(--text-color), var(--primary-color));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .detail-section {
+        margin-bottom: 30px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--gray);
+        transition: var(--transition);
+    }
+
+    .detail-row:hover {
+        background-color: rgba(67, 97, 238, 0.02);
+        margin: 0 -20px;
+        padding: 15px 20px;
+        border-radius: var(--border-radius);
+    }
+
+    .detail-label {
+        font-weight: 600;
+        color: var(--text-light);
+    }
+
+    .detail-value {
+        font-weight: 500;
+        color: var(--text-color);
+    }
+
+    .total-amount {
+        background: linear-gradient(135deg, var(--secondary-light), rgba(6, 214, 160, 0.1));
+        border-radius: var(--border-radius);
+        padding: 20px;
+        margin: 20px 0;
+        border: 2px solid var(--secondary-color);
+    }
+
+    .total-amount .detail-row {
+        border: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .total-amount .detail-label {
+        font-size: 1.2rem;
+        color: var(--secondary-color);
+        font-weight: 700;
+    }
+
+    .total-amount .detail-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary-color);
+    }
+
+    .qr-section {
+        text-align: center;
+        margin: 30px 0;
+        padding: 25px;
+        background-color: var(--light-gray);
+        border-radius: var(--border-radius);
+        position: relative;
+        z-index: 2;
+    }
+
+    #qrcode {
+        display: inline-block;
+        padding: 15px;
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 10px;
+    }
+
+    .qr-note {
+        font-size: 0.9em;
+        color: var(--text-light);
+        font-style: italic;
+    }
+
+    #parkingMap {
+        height: 300px;
+        width: 100%;
+        border-radius: var(--border-radius);
+        margin: 20px 0;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .action-button {
+        flex: 1;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: var(--white);
+        border: none;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 1rem;
+    }
+
+    .action-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .action-button.secondary {
+        background: linear-gradient(135deg, var(--secondary-color), #04b884);
+    }
+
+    .action-button.secondary:hover {
+        box-shadow: 0 10px 20px rgba(6, 214, 160, 0.3);
+    }
+
+    /* Responsive Design */
+    @media screen and (max-width: 768px) {
+        .hamburger {
+            display: block;
+        }
+        
+        .nav-links, .auth-buttons {
+            position: absolute;
+            left: -100%;
+            top: 70px;
+            flex-direction: column;
+            background-color: var(--white);
+            width: 100%;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+        }
+        
+        .nav-links.active, .auth-buttons.active {
+            left: 0;
+        }
+        
+        .auth-buttons {
+            top: calc(70px + 200px);
+        }
+        
+        .hamburger.active .bar:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active .bar:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+        
+        .hamburger.active .bar:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .receipt-container {
+            margin: 20px;
+            padding: 30px 20px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .detail-row:hover {
+            margin: 0 -10px;
+            padding: 15px 10px;
+        }
+
+        .receipt-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+
+    @media screen and (max-width: 480px) {
+        main {
+            padding: 20px 10px;
+        }
+
+        .receipt-container {
+            padding: 25px 15px;
+        }
+
+        .total-amount {
+            padding: 15px;
+        }
+
+        .total-amount .detail-value {
+            font-size: 1.3rem;
+        }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">
+        <span class="logo-icon"><i class="fas fa-parking"></i></span>
+        <span class="logo-text">SmartPark</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="help.html">Contact</a></li>
+      </ul>
+      <div class="auth-buttons">
+        <a href="dashboard.html" class="dashboard-btn" id="dashboardBtn">
+          <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+      </div>
+      <div class="hamburger">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="receipt-container">
+    <div class="receipt-header">
+      <h2>Your Parking Receipt</h2>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-row">
+        <span class="detail-label">Booking ID:</span>
+        <span class="detail-value" id="bookingId"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Parking Lot:</span>
+        <span class="detail-value" id="lotName"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Vehicle Type:</span>
+        <span class="detail-value" id="vehicle"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Duration:</span>
+        <span class="detail-value" id="duration"></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Parking Spot:</span>
+        <span class="detail-value" id="spotId"></span>
+      </div>
+    </div>
+
+    <div class="total-amount">
+      <div class="detail-row">
+        <span class="detail-label">Total Amount:</span>
+        <span class="detail-value" id="totalAmount"></span>
+      </div>
+    </div>
+    
+    <div class="qr-section">
+      <div id="qrcode"></div>
+      <p class="qr-note">Scan this code at the parking gate</p>
+    </div>
+    
+    <div id="parkingMap"></div>
+
+    <div class="action-buttons">
+      <button class="action-button" id="downloadBtn">Download Receipt</button>
+      <button class="action-button secondary" id="directionsBtn">Get Directions</button>
+    </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const bookingId = params.get("bookingId");
+
+      if (!bookingId) return alert("❌ Booking ID missing in URL");
+
+      try {
+        const res = await fetch(`http://localhost:5000/api/bookings/details/${bookingId}`);
+        const data = await res.json();
+
+        if (!res.ok) return alert("❌ " + (data.message || "Booking not found"));
+
+        // Fill UI
+        document.getElementById("bookingId").textContent = data.booking_id;
+        document.getElementById("lotName").textContent = data.lot_name || "SmartPark Lot";
+        document.getElementById("vehicle").textContent = data.vehicle_type || "N/A";
+        document.getElementById("duration").textContent = `${data.duration} Hour${data.duration == 1 ? '' : 's'}`;
+        document.getElementById("totalAmount").textContent = `₹${parseFloat(data.total_amount).toFixed(2)}`;
+        document.getElementById("spotId").textContent = data.slot_number || "N/A";
+
+        // ✅ Generate QR code after data is ready
+        new QRCode(document.getElementById("qrcode"), {
+          text: JSON.stringify({
+            booking_id: data.booking_id,
+            slot: data.slot_number,
+            amount: parseFloat(data.total_amount).toFixed(2)
+          }),
+          width: 128,
+          height: 128,
+          colorDark : "#000000",
+          colorLight : "#ffffff",
+          correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // Map
+        if (data.latitude && data.longitude) {
+          const map = L.map("parkingMap").setView([data.latitude, data.longitude], 16);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: 'Map data © OpenStreetMap contributors'
+          }).addTo(map);
+
+          L.marker([data.latitude, data.longitude]).addTo(map)
+            .bindPopup(`${data.lot_name}<br>Spot: ${data.slot_number}`)
+            .openPopup();
+
+          setTimeout(() => {
+            map.invalidateSize();
+          }, 100);
+        } else {
+          document.getElementById('parkingMap').innerHTML = `<p style="text-align:center;color:#666;">Location not available</p>`;
+        }
+
+        // Download
+        document.getElementById("downloadBtn").addEventListener("click", () => {
+          const html = `
+            <h2>SmartPark Receipt</h2>
+            <p><strong>Booking ID:</strong> ${data.booking_id}</p>
+            <p><strong>Parking Lot:</strong> ${data.lot_name}</p>
+            <p><strong>Vehicle Type:</strong> ${data.vehicle_type}</p>
+            <p><strong>Duration:</strong> ${data.duration} Hour(s)</p>
+            <p><strong>Total Amount:</strong> ₹${parseFloat(data.total_amount).toFixed(2)}</p>
+            <p><strong>Parking Spot:</strong> ${data.slot_number}</p>
+            <p><strong>Payment Status:</strong> ${data.payment_status}</p>
+          `;
+          const blob = new Blob([html], { type: "text/html" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `SmartPark_Bill_${data.booking_id}.html`;
+          a.click();
+        });
+
+        // Directions
+        document.getElementById("directionsBtn").addEventListener("click", () => {
+          if (data.latitude && data.longitude) {
+            window.open(`https://www.google.com/maps/dir/?api=1&destination=${data.latitude},${data.longitude}`, "_blank");
+          } else {
+            alert("Location coordinates not available");
+          }
+        });
+
+      } catch (err) {
+        console.error("❌ Error loading booking:", err);
+        alert("Failed to load booking details");
+      }
+    });
+  </script>
+</body>
+</html>

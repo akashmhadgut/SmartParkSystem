@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPark - Find Parking Easily</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* Base Styles colors */
+:root {
+    --primary-color: #4361ee;
+    --primary-dark: #3a56d4;
+    --secondary-color: #06d6a0;
+    --secondary-light: #e8fcf6;
+    --accent-color: #f72585;
+    --text-color: #2b2d42;
+    --text-light: #6c757d;
+    --white: #ffffff;
+    --light-gray: #f8f9fa;
+    --gray: #e9ecef;
+    --dark-gray: #343a40;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    --transition: all 0.3s ease;
+    --border-radius: 12px;
+    --card-border-radius: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+ul {
+    list-style: none;
+}
+
+h1, h2, h3, h4 {
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.login-btn {
+    background-color: transparent;
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+}
+
+.login-btn:hover {
+    background-color: var(--primary-color);
+    color: var(--white);
+}
+
+.register-btn, .cta-btn {
+    background-color: var(--primary-color);
+    color: var(--white);
+}
+
+.register-btn:hover, .cta-btn:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.search-btn {
+    background-color: var(--secondary-color);
+    color: var(--white);
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 0 8px 8px 0;
+}
+
+.search-btn:hover {
+    opacity: 0.9;
+}
+
+/* Navbar */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 5%;
+    background-color: var(--white);
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.logo-icon {
+    margin-right: 8px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.nav-links a:hover {
+    color: var(--primary-color);
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.hamburger {
+    display: none;
+    cursor: pointer;
+}
+
+.bar {
+    display: block;
+    width: 25px;
+    height: 3px;
+    margin: 5px auto;
+    background-color: var(--text-color);
+    transition: var(--transition);
+}
+
+/* Hero Section */
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 100px 8%;
+    background: linear-gradient(135deg, rgba(248, 250, 255, 0.95), rgba(233, 245, 255, 0.95)), url('/api/placeholder/1400/800') center/cover no-repeat;
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
+    margin-bottom: 80px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 50%;
+    top: -100px;
+    left: -100px;
+    filter: blur(60px);
+    opacity: 0.1;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+    border-radius: 50%;
+    bottom: -150px;
+    right: -150px;
+    filter: blur(80px);
+    opacity: 0.05;
+}
+
+.hero-content {
+    width: 50%;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-content h1 {
+    font-size: 3.5rem;
+    margin-bottom: 25px;
+    background: linear-gradient(135deg, var(--text-color), var(--primary-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+.hero-content p {
+    font-size: 1.2rem;
+    color: var(--text-light);
+    margin-bottom: 40px;
+}
+
+.search-container {
+    display: flex;
+    max-width: 550px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    border-radius: var(--border-radius);
+}
+
+.search-input {
+    width: 100%;
+    padding: 15px 25px;
+    border: 2px solid var(--gray);
+    border-radius: var(--border-radius) 0 0 var(--border-radius);
+    font-size: 16px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+}
+
+.hero-image {
+    width: 45%;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-image img {
+    width: 100%;
+    border-radius: var(--card-border-radius);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    transition: var(--transition);
+    transform: perspective(1000px) rotateY(-5deg);
+}
+
+.hero-image img:hover {
+    transform: perspective(1000px) rotateY(0deg);
+}
+
+/* Features Section */
+.features {
+    padding: 80px 5%;
+    text-align: center;
+    background-color: var(--white);
+}
+
+.features h2 {
+    font-size: 2rem;
+    margin-bottom: 40px;
+}
+
+.feature-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+}
+
+.feature-card {
+    padding: 30px 20px;
+    background-color: var(--light-gray);
+    border-radius: 10px;
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    font-size: 1.2rem;
+}
+
+.feature-card p {
+    color: var(--text-light);
+}
+
+/* How It Works Section */
+
+
+/* How It Works Section */
+.how-it-works {
+    padding: 100px 8%;
+    background-color: var(--light-gray);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.how-it-works::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(67, 97, 238, 0.05), transparent);
+    border-radius: 50%;
+    bottom: -150px;
+    left: -150px;
+}
+
+.how-it-works h2 {
+    font-size: 2.5rem;
+    margin-bottom: 50px;
+    position: relative;
+    display: inline-block;
+}
+
+.how-it-works h2::after {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    position: relative;
+}
+
+.steps::after {
+    content: '';
+    position: absolute;
+    width: 70%;
+    height: 2px;
+    background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 0;
+    opacity: 0.3;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+    background-color: var(--white);
+    border-radius: var(--card-border-radius);
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 1;
+    transition: var(--transition);
+}
+
+.step:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+    color: var(--white);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2);
+    position: relative;
+    z-index: 2;
+}
+
+.step:nth-child(2) .step-number {
+    background: linear-gradient(135deg, var(--secondary-color), #04b884);
+    box-shadow: 0 10px 20px rgba(6, 214, 160, 0.2);
+}
+
+.step:nth-child(3) .step-number {
+    background: linear-gradient(135deg, #7209b7, #560bad);
+    box-shadow: 0 10px 20px rgba(114, 9, 183, 0.2);
+}
+
+.step:nth-child(4) .step-number {
+    background: linear-gradient(135deg, var(--accent-color), #b5179e);
+    box-shadow: 0 10px 20px rgba(247, 37, 133, 0.2);
+}
+
+.step-content h3 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+}
+
+.step-content p {
+    color: var(--text-light);
+    font-size: 1.05rem;
+}
+/* CTA Section */
+.cta {
+    padding: 80px 5%;
+    background-color: var(--primary-color);
+    color: var(--white);
+    text-align: center;
+}
+
+.cta h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.cta p {
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cta-btn {
+    background-color: var(--white);
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    padding: 15px 30px;
+}
+
+.cta-btn:hover {
+    background-color: var(--light-gray);
+    color: var(--primary-color);
+}
+
+/* Footer */
+footer {
+    background-color: #333;
+    color: var(--white);
+    padding: 60px 5% 20px;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.footer-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.footer-column h4 {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+.footer-column ul li {
+    margin-bottom: 10px;
+}
+
+.footer-column ul li a {
+    color: #ccc;
+    transition: var(--transition);
+}
+
+.footer-column ul li a:hover {
+    color: var(--primary-color);
+}
+
+.social-links {
+    display: flex;
+    gap: 15px;
+}
+
+.social-links a {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: var(--transition);
+}
+
+.social-links a:hover {
+    background-color: var(--primary-color);
+}
+
+.copyright {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 992px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .hero-content, .hero-image {
+        width: 100%;
+    }
+    
+    .hero-content {
+        margin-bottom: 40px;
+    }
+    
+    .search-container {
+        margin: 0 auto;
+    }
+    
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .hamburger {
+        display: block;
+    }
+    
+    .nav-links, .auth-buttons {
+        position: absolute;
+        left: -100%;
+        top: 70px;
+        flex-direction: column;
+        background-color: var(--white);
+        width: 100%;
+        text-align: center;
+        transition: var(--transition);
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        padding: 20px 0;
+    }
+    
+    .nav-links.active, .auth-buttons.active {
+        left: 0;
+    }
+    
+    .auth-buttons {
+        top: calc(70px + 200px);
+    }
+    
+    .hamburger.active .bar:nth-child(2) {
+        opacity: 0;
+    }
+    
+    .hamburger.active .bar:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+    }
+    
+    .hamburger.active .bar:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+    }
+    
+    .footer-links {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Hero Section */
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 100px 8%;
+    background: linear-gradient(135deg, rgba(248, 250, 255, 0.95), rgba(233, 245, 255, 0.95)), url('/api/placeholder/1400/800') center/cover no-repeat;
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
+    margin-bottom: 80px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 50%;
+    top: -100px;
+    left: -100px;
+    filter: blur(60px);
+    opacity: 0.1;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+    border-radius: 50%;
+    bottom: -150px;
+    right: -150px;
+    filter: blur(80px);
+    opacity: 0.05;
+}
+
+.hero-content {
+    width: 50%;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-content h1 {
+    font-size: 3.5rem;
+    margin-bottom: 25px;
+    background: linear-gradient(135deg, var(--text-color), var(--primary-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+}
+
+.hero-content p {
+    font-size: 1.2rem;
+    color: var(--text-light);
+    margin-bottom: 40px;
+}
+
+.search-container {
+    display: flex;
+    max-width: 550px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    border-radius: var(--border-radius);
+}
+
+.search-input {
+    width: 100%;
+    padding: 15px 25px;
+    border: 2px solid var(--gray);
+    border-radius: var(--border-radius) 0 0 var(--border-radius);
+    font-size: 16px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+}
+
+.hero-image {
+    width: 45%;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+}
+
+/* Slideshow container */
+.slideshow-container {
+    width: 100%;
+    height: 350px;
+    position: relative;
+    border-radius: var(--card-border-radius);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+/* Hide the images by default */
+.mySlides {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease-in-out, visibility 0s linear 1s;
+    transform: perspective(1000px) rotateY(-5deg);
+    z-index: 0;
+}
+
+/* Active slide */
+.mySlides.active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1s ease-in-out, visibility 0s;
+    z-index: 1;
+}
+
+.mySlides img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--card-border-radius);
+}
+
+/* Keyframe animation */
+@keyframes fadeSlide {
+    0% { opacity: 0; visibility: hidden; }
+    5% { opacity: 1; visibility: visible; }
+    25% { opacity: 1; visibility: visible; }
+    30% { opacity: 0; visibility: hidden; }
+    100% { opacity: 0; visibility: hidden; }
+}
+
+/* Apply animation */
+.mySlides {
+    animation-name: fadeSlide;
+    animation-duration: 20s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+/* Delays for each image */
+.mySlides:nth-child(1) { animation-delay: 0s; }
+.mySlides:nth-child(2) { animation-delay: 4s; }
+.mySlides:nth-child(3) { animation-delay: 8s; }
+.mySlides:nth-child(4) { animation-delay: 12s; }
+.mySlides:nth-child(5) { animation-delay: 16s; }
+
+/* Responsive adjustments */
+@media screen and (max-width: 992px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-content, .hero-image {
+        width: 100%;
+    }
+
+    .hero-content {
+        margin-bottom: 40px;
+    }
+
+    .search-container {
+        margin: 0 auto;
+    }
+
+    .slideshow-container {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+}
+        .dashboard-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: none; /* Hidden by default */
+            margin-right: 10px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .dashboard-btn:hover {
+            background-color: #45a049;
+        }
+
+        
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+          <div class="logo">
+            <span class="logo-icon"><i class="fas fa-parking"></i></span>
+            <span class="logo-text">SmartPark</span>
+          </div>
+          <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="help.html">Contact</a></li>
+          </ul>
+          <div class="auth-buttons">
+            <a href="dashboard.html" class="dashboard-btn" id="dashboardBtn">
+              <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="login.html" class="btn login-btn" id="loginBtn">Login</a>
+            <a href="signup.html" class="btn register-btn" id="signupBtn">Sign Up</a>
+          </div>
+          <div class="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+          </div>
+        </nav>
+      </header>
+      
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Find & Book Parking Spaces in Seconds</h1>
+                <p>Never waste time searching for parking again with our smart real-time system</p>
+                <div class="search-container">
+                    <input type="text" id="locationInput" placeholder="Enter location or address" class="search-input">
+                    <button class="search-btn" id="findParkingBtn">
+                        <i class="fas fa-search"></i> Find Parking
+                      </button>                      
+                      
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="slideshow-container">
+                    <div class="mySlides">
+                        <img src="./img/1selectslot.png" alt="Smart Parking Illustration 1">
+                    </div>
+                    <div class="mySlides">
+                        <img src="./img/2bookslots.png" alt="Smart Parking Illustration 2">
+                    </div>
+                    <div class="mySlides">
+                        <img src="./img/3makepayment.png" alt="Smart Parking Illustration 3">
+                    </div>
+                    <div class="mySlides">
+                        <img src="./img/4staffscan.png" alt="Smart Parking Illustration 4">
+                    </div>
+                    <div class="mySlides">
+                        <img src="./img/5parkvehiclr.png" alt="Smart Parking Illustration 5">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <h2>Why Choose SmartPark?</h2>
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>Real-time Availability</h3>
+                    <p>Find available parking spots in real-time, updated continuously</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <h3>Easy Payment</h3>
+                    <p>Secure online payment with multiple options</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h3>QR Code Access</h3>
+                    <p>Contactless entry and exit with digital QR code</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h3>Smart Notifications</h3>
+                    <p>Get timely reminders about your parking duration</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-it-works" id="how-it-works">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Search Location</h3>
+                        <p>Enter your destination or use current location to find nearby parking</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Select & Book</h3>
+                        <p>Choose your preferred parking spot and book your time slot</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Pay Securely</h3>
+                        <p>Complete payment through our secure payment gateway</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Park Easily</h3>
+                        <p>Use your QR code to access the parking lot and park your vehicle</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta">
+            <div class="cta-content">
+                <h2>Ready to start parking smarter?</h2>
+                <p>Join thousands of happy users who save time and money with SmartPark</p>
+                <a href="signup.html" class="btn cta-btn">Get Started Now</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <span class="logo-icon"><i class="fas fa-parking"></i></span>
+                <span class="logo-text">SmartPark</span>
+            </div>
+            <div class="footer-links">
+                <div class="footer-column">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="help.html">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2025 SmartPark. All rights reserved.</p>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          // Hamburger menu toggle
+          const hamburger = document.querySelector('.hamburger');
+          const navLinks = document.querySelector('.nav-links');
+          const authButtons = document.querySelector('.auth-buttons');
+      
+          hamburger.addEventListener('click', function () {
+            navLinks.classList.toggle('active');
+            authButtons.classList.toggle('active');
+            hamburger.classList.toggle('active');
+          });
+      
+          // Check user login status and update UI
+          checkLoginStatus();
+      
+          // "Find Parking" button logic
+          const findParkingBtn = document.getElementById('findParkingBtn');
+          if (findParkingBtn) {
+            findParkingBtn.addEventListener('click', function () {
+              const locationInput = document.getElementById('locationInput');
+              const location = locationInput.value.trim();
+      
+              if (!location) {
+                alert("❌ Please enter a location before searching for parking.");
+                locationInput.focus();
+                return;
+              }
+      
+              // Redirect to search.html with location query
+              window.location.href = `search.html?location=${encodeURIComponent(location)}`;
+            });
+          }
+        });
+      
+        // Function to check login status and update UI elements
+        function checkLoginStatus() {
+          const token = localStorage.getItem('token');
+          const dashboardBtn = document.getElementById('dashboardBtn');
+          const loginBtn = document.getElementById('loginBtn');
+          const signupBtn = document.getElementById('signupBtn');
+      
+          if (token && token !== "null") {
+            // User is logged in
+            if (dashboardBtn) dashboardBtn.style.display = 'inline-block';
+            if (loginBtn) loginBtn.style.display = 'none';
+            if (signupBtn) signupBtn.style.display = 'none';
+          } else {
+            // User is not logged in
+            if (dashboardBtn) dashboardBtn.style.display = 'none';
+            if (loginBtn) loginBtn.style.display = 'inline-block';
+            if (signupBtn) signupBtn.style.display = 'inline-block';
+          }
+        }
+      </script>
+      
+      
+      
+</body>
+</html>

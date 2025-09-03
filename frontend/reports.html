@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Reports</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h2 {
+      color: #1a73e8;
+    }
+
+    .report-section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 900px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 350px !important;
+    }
+
+    .export-buttons {
+      margin-top: 15px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .export-buttons button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background-color: #1a73e8;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .export-buttons button:hover {
+      background-color: #0f5fc2;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>📊 Admin Reports</h2>
+
+  <div class="report-section">
+    <h3>📈 Revenue Trend (Last 7 Days)</h3>
+    <canvas id="revenueChart"></canvas>
+    <div class="export-buttons">
+      <button>Export PDF</button>
+      <button>Export Excel</button>
+    </div>
+  </div>
+
+  <div class="report-section">
+    <h3>🅿️ Bookings Per Day</h3>
+    <canvas id="bookingChart"></canvas>
+  </div>
+
+  <script>
+    const owner = JSON.parse(localStorage.getItem("owner"));
+    let revenueChart;
+
+    if (owner && owner.name) {
+      loadRevenueChart(owner.id);
+      loadBookingChart(owner.id);
+    }
+
+    async function loadRevenueChart(ownerId) {
+      try {
+        const res = await fetch(`http://localhost:5000/api/reports/revenue/${ownerId}`);
+        const data = await res.json();
+        if (!data.length) return alert("No revenue data found");
+
+        const labels = data.map(row => {
+          const d = new Date(row.date);
+          return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        });
+
+        const values = data.map(row => row.revenue);
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+
+        if (window.revenueChart instanceof Chart) {
+          window.revenueChart.destroy();
+        }
+
+        window.revenueChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Revenue (₹)',
+              data: values,
+              fill: true,
+              borderColor: '#1a73e8',
+              backgroundColor: 'rgba(26, 115, 232, 0.2)',
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { display: true },
+              tooltip: { mode: 'index', intersect: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#eee' }
+              }
+            }
+          }
+        });
+
+      } catch (err) {
+        console.error("❌ Error loading revenue chart:", err);
+        alert("Failed to load revenue data.");
+      }
+    }
+
+    async function loadBookingChart(ownerId) {
+      try {
+        const res = await fetch(`http://localhost:5000/api/reports/bookings/${ownerId}`);
+        const data = await res.json();
+        console.log("📦 Booking data:", data);
+
+        const labels = data.map(row => {
+          const d = new Date(row.date);
+          return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        });
+
+        const values = data.map(row => row.count);
+
+        new Chart(document.getElementById('bookingChart'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Bookings',
+              data: values,
+              backgroundColor: '#34a853'
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { display: false },
+              tooltip: { mode: 'index', intersect: false }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#eee' }
+              },
+              x: {
+                ticks: { autoSkip: false },
+                grid: { display: false }
+              }
+            },
+            elements: {
+              bar: {
+                maxBarThickness: 40
+              }
+            }
+          }
+        });
+
+      } catch (err) {
+        console.error("❌ Error loading bookings chart:", err);
+        alert("Could not load bookings data.");
+      }
+    }
+  </script>
+
+</body>
+</html>

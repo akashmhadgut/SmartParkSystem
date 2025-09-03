@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Support Messages</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f1f3f6;
+      padding: 20px;
+    }
+
+    h2 {
+      color: #1a73e8;
+      margin-bottom: 20px;
+    }
+
+    .message-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .message-header h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .message-header span {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .message-body {
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .message-meta {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .no-messages {
+      font-size: 16px;
+      color: #777;
+    }
+
+    a.email-link {
+      color: #1a73e8;
+      text-decoration: none;
+    }
+    .action-buttons {
+  margin-top: 12px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.action-buttons a,
+.action-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.action-buttons a {
+  background-color: #1a73e8;
+  color: #fff;
+}
+
+.action-buttons a:hover {
+  background-color: #0f5fc2;
+}
+
+.action-buttons .delete-btn {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.action-buttons .delete-btn:hover {
+  background-color: #b92c3a;
+}
+
+
+  
+  </style>
+</head>
+<body>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>user feedback</h2>
+    <a href="admin-dashboard.html" style="
+      background-color: #1a73e8;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: background 0.3s ease;
+    " onmouseover="this.style.backgroundColor='#1558b0'" onmouseout="this.style.backgroundColor='#1a73e8'">
+      ← Back to Dashboard
+    </a>
+  </div>
+  <div id="support-container"></div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const owner = JSON.parse(localStorage.getItem("owner"));
+    if (!owner || !owner.id) {
+      alert("Please log in as an admin.");
+      return window.location.href = "admin-login.html";
+    }
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/support/${owner.id}`);
+      const messages = await res.json();
+      const container = document.getElementById("support-container");
+
+      if (messages.length === 0) {
+        container.innerHTML = '<p class="no-messages">No messages found.</p>';
+      } else {
+        messages.forEach(msg => {
+          const card = document.createElement("div");
+          card.classList.add("message-card");
+
+          card.innerHTML = `
+  <div class="message-header">
+    <h3>${msg.subject || 'No Subject'}</h3>
+    <span>${new Date(msg.created_at).toLocaleString()}</span>
+  </div>
+  <div class="message-body">${msg.message}</div>
+  <div class="message-meta">
+    <strong>From:</strong> ${msg.name} — 
+    <a class="email-link" href="mailto:${msg.email}">${msg.email}</a>
+    <div class="action-buttons">
+      <a href="mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject || 'Your Message')}" class="reply-btn">
+        <i class="fas fa-reply"></i> Reply
+      </a>
+      <button class="delete-btn" data-id="${msg.id}">
+        <i class="fas fa-trash-alt"></i> Delete
+      </button>
+    </div>
+  </div>
+`;
+
+          container.appendChild(card);
+
+          // ✅ Delete handler
+          const deleteBtn = card.querySelector(".delete-btn");
+          deleteBtn.addEventListener("click", async () => {
+            if (confirm("Are you sure you want to delete this message?")) {
+              try {
+                const delRes = await fetch(`http://localhost:5000/api/support/${msg.id}`, {
+                  method: "DELETE"
+                });
+                if (delRes.ok) {
+                  alert("Message deleted.");
+                  card.remove();
+                } else {
+                  alert("Failed to delete message.");
+                }
+              } catch (err) {
+                console.error("Delete error:", err);
+                alert("Server error deleting message.");
+              }
+            }
+          });
+        });
+      }
+    } catch (err) {
+      console.error("Error fetching messages:", err);
+      alert("Could not load support messages.");
+    }
+  });
+</script>
+
+</body>
+</html>

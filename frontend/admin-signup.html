@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking - Admin Registration</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-control {
+            position: relative;
+        }
+        
+        .form-control i {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: #aaa;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .row .form-group {
+            flex: 1;
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .login {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .login a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 25px 0 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            color: #3498db;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 5px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 0 0 45px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo"><i class="fas fa-parking"></i> SmartPark</div>
+            <h1>Register as Parking Owner</h1>
+            <p>Join SmartParking to manage your parking facility</p>
+        </div>
+        
+        <form id="adminRegisterForm">
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="name" placeholder="Full Name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Email Address" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="phone" placeholder="Phone Number" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" id="address" placeholder="Your Address">
+                </div>
+            </div>
+            
+            <div class="form-group">
+        <label for="parkingLotName">Parking Lot Name</label>
+        <div class="form-control">
+            <i class="fas fa-parking"></i>
+            <input type="text" id="parkingLotName" placeholder="Parking Lot Name" required>
+        </div>
+    </div>
+
+    <!-- Parking Lot Address -->
+    <div class="form-group">
+        <label for="lotAddress">Parking Lot Address</label>
+        <div class="form-control">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" id="lotAddress" placeholder="Parking Lot Address" required>
+        </div>
+    </div>
+
+    <!-- Location Row -->
+    <div class="row">
+        <!-- City -->
+        <div class="form-group">
+            <label for="city">City</label>
+            <div class="form-control">
+                <i class="fas fa-city"></i>
+                <input type="text" id="city" placeholder="City" required>
+            </div>
+        </div>
+
+        <!-- State -->
+        <div class="form-group">
+            <label for="state">State</label>
+            <div class="form-control">
+                <i class="fas fa-map"></i>
+                <input type="text" id="state" placeholder="State" required>
+            </div>
+        </div>
+
+        <!-- ZIP Code -->
+        <div class="form-group">
+            <label for="zipcode">ZIP Code</label>
+            <div class="form-control">
+                <i class="fas fa-map-pin"></i>
+                <input type="text" id="zipcode" placeholder="ZIP Code" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capacity Row -->
+    <div class="row">
+        <!-- Total Floors -->
+        <div class="form-group">
+            <label for="totalFloors">Total Floors</label>
+            <div class="form-control">
+                <i class="fas fa-building"></i>
+                <input type="number" id="totalFloors" placeholder="Total Floors" min="1" required>
+            </div>
+        </div>
+
+        <!-- Slots Per Floor -->
+        <div class="form-group">
+            <label for="slotsPerFloor">Slots Per Floor</label>
+            <div class="form-control">
+                <i class="fas fa-th"></i>
+                <input type="number" id="slotsPerFloor" placeholder="Slots Per Floor" min="1" required>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Types -->
+    <div class="form-group">
+        <label>Select vehicle type</label>
+        <div class="form-control">
+            <!-- <i class="fas fa-car-side"></i>
+            <input type="text" style="padding-left: 15px; visibility: hidden;"> -->
+        </div>
+        <div class="checkbox-group">
+            <div class="checkbox-container">
+                <input type="checkbox" id="car" value="car">
+                <label for="car" class="checkbox-label">Car</label>
+            </div>
+            <div class="checkbox-container">
+                <input type="checkbox" id="bike" value="bike">
+                <label for="bike" class="checkbox-label">Bike</label>
+            </div>
+        </div>
+    </div>
+            
+            
+            <button type="submit" class="btn">Register as Parking Owner</button>
+        </form>
+        
+        <div class="login">
+            Already have an owner account? <a href="admin-login.html">Login</a>
+        </div>
+
+         
+        <div class="login">
+            register as user? <a href="signup.html">register</a>
+        </div>
+    </div>
+
+
+    <script>
+        document.getElementById('adminRegisterForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+    
+            // Get form input values
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const parkingLotName = document.getElementById('parkingLotName').value;
+            const lotAddress = document.getElementById('lotAddress').value;
+            const city = document.getElementById('city').value;
+            const state = document.getElementById('state').value;
+            const zipcode = document.getElementById('zipcode').value;
+            const totalFloors = document.getElementById('totalFloors').value;
+            const slotsPerFloor = document.getElementById('slotsPerFloor').value;
+    
+            // Get selected vehicle types
+            const vehicleTypes = [];
+            if (document.getElementById('car').checked) vehicleTypes.push('car');
+            if (document.getElementById('bike').checked) vehicleTypes.push('bike');
+    
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                alert("Passwords don't match!");
+                return;
+            }
+    
+            // Ensure at least one vehicle type is selected
+            if (vehicleTypes.length === 0) {
+                alert("Please select at least one vehicle type!");
+                return;
+            }
+    
+            // Create the data object for the backend
+            const ownerData = {
+                name: name,
+                email: email,
+                password: password,
+                phone: phone,
+                address: address,
+                parking_lot_name: parkingLotName,
+                lot_address: lotAddress,
+                city: city,
+                state: state,
+                zipcode: zipcode,
+                total_floors: totalFloors,
+                slots_per_floor: slotsPerFloor,
+                vehicle_types: vehicleTypes.join(',') // Vehicle types as a comma-separated string
+            };
+    
+            try {
+                // Send POST request to the backend
+                const response = await fetch("http://localhost:5000/api/owners/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(ownerData)
+                });
+    
+                const result = await response.json();
+    
+                // Handle response based on the backend result
+                if (response.ok) {
+                    alert("✅ Registered successfully as parking owner!");
+                    window.location.href = "admin-login.html"; // Redirect to login page
+                } else {
+                    alert("❌ " + (result.error || "Registration failed"));
+                }
+            } catch (error) {
+                alert("⚠️ Something went wrong: " + error.message); // Handle any errors
+            }
+        });
+    </script>    
+</body>
+</html>
+

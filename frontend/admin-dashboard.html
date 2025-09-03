@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Central Plaza Parking</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      /* Admin Dashboard CSS */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      :root {
+        --primary-color: #1a73e8;
+        --secondary-color: #f5f5f5;
+        --text-color: #333;
+        --light-text: #7b7b7b;
+        --border-color: #e0e0e0;
+        --warning-color: #ff9800;
+        --error-color: #f44336;
+        --success-color: #4caf50;
+        --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --sidebar-width: 240px;
+      }
+
+      body {
+        background-color: #f9f9f9;
+        color: var(--text-color);
+      }
+
+      .admin-container {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+        width: var(--sidebar-width);
+        background-color: #fff;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        z-index: 100;
+        transition: all 0.3s ease;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        padding: 0 20px 20px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 20px;
+      }
+
+      .logo i {
+        font-size: 24px;
+        color: var(--primary-color);
+        margin-right: 10px;
+      }
+
+      .logo span {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .admin-info {
+        display: flex;
+        align-items: center;
+        padding: 0 20px 20px;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 20px;
+      }
+
+      .admin-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 10px;
+      }
+
+      .admin-details h4 {
+        font-size: 14px;
+        margin-bottom: 2px;
+      }
+
+      .admin-details p {
+        font-size: 12px;
+        color: var(--light-text);
+      }
+
+      .main-nav {
+        flex-grow: 1;
+      }
+
+      .main-nav ul {
+        list-style: none;
+      }
+
+      .main-nav li {
+        margin-bottom: 5px;
+      }
+
+      .main-nav a {
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        color: var(--text-color);
+        font-size: 14px;
+        transition: all 0.3s;
+      }
+
+      .main-nav a i {
+        margin-right: 10px;
+        font-size: 16px;
+        width: 20px;
+        text-align: center;
+      }
+
+      .main-nav li.active a {
+        background-color: rgba(26, 115, 232, 0.1);
+        color: var(--primary-color);
+        border-left: 3px solid var(--primary-color);
+      }
+
+      .main-nav a:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+      }
+
+      .logout {
+        padding: 20px;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .logout a {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        color: var(--light-text);
+        font-size: 14px;
+      }
+
+      .logout a i {
+        margin-right: 10px;
+      }
+
+      /* Main Content Styles */
+      .main-content {
+        flex-grow: 1;
+        margin-left: var(--sidebar-width);
+        padding: 20px;
+      }
+
+      /* Top Bar Styles */
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-bottom: 30px;
+        background-color: #fff;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: var(--card-shadow);
+      }
+
+      .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: var(--text-color);
+      }
+
+      .admin-profile {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      .admin-profile img {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        margin-right: 10px;
+      }
+
+      .admin-profile span {
+        margin-right: 5px;
+        font-size: 14px;
+      }
+
+      /* Dashboard Content Styles */
+      .dashboard-content h2 {
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+
+      .parking-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+      }
+
+      .parking-name {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+
+      .parking-status {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        background-color: rgba(76, 175, 80, 0.1);
+        color: var(--success-color);
+      }
+
+      .overview-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background-color: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: var(--card-shadow);
+      }
+
+      .card-info h3 {
+        font-size: 14px;
+        color: var(--light-text);
+        margin-bottom: 5px;
+      }
+
+      .card-info h2 {
+        font-size: 28px;
+        margin: 0;
+        font-weight: 600;
+      }
+
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        background-color: rgba(26, 115, 232, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-color);
+        font-size: 20px;
+      }
+
+      /* Recent Bookings */
+      .dashboard-item {
+        background-color: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 20px;
+      }
+
+      .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .item-header h3 {
+        font-size: 16px;
+        font-weight: 500;
+      }
+
+      .view-all {
+        font-size: 12px;
+        color: var(--primary-color);
+        text-decoration: none;
+      }
+
+      .recent-bookings {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      thead th {
+        text-align: left;
+        padding: 10px;
+        border-bottom: 2px solid var(--border-color);
+        color: var(--light-text);
+        font-weight: 500;
+      }
+
+      tbody td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .status {
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .status.active {
+        background-color: rgba(76, 175, 80, 0.1);
+        color: var(--success-color);
+      }
+
+      .status.completed {
+        background-color: rgba(26, 115, 232, 0.1);
+        color: var(--primary-color);
+      }
+
+      .status.cancelled {
+        background-color: rgba(244, 67, 54, 0.1);
+        color: var(--error-color);
+      }
+
+      /* Responsive Design */
+      @media (max-width: 1024px) {
+        .overview-cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+
+        .sidebar.active {
+          transform: translateX(0);
+        }
+
+        .main-content {
+          margin-left: 0;
+        }
+
+        .menu-toggle {
+          display: block;
+          margin-right: auto;
+        }
+
+        .overview-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .admin-profile span {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="logo">
+          <i class="fas fa-parking"></i>
+          <span>SmartPark</span>
+        </div>
+        <div class="admin-info">
+          <img src="/api/placeholder/40/40" alt="Admin" class="admin-avatar" />
+          <div class="admin-details">
+            <h4 id="admin-name-top"> </h4>
+            <p>Lot Manager</p>
+          </div>
+        </div>
+        <nav class="main-nav">
+          <ul>
+            <li class="active">
+              <a href="admin-dashboard.html"
+                ><i class="fas fa-th-large"></i> Dashboard</a
+              >
+            </li>
+            <li>
+              <a href="admin-managespaces.html"
+                ><i class="fas fa-car"></i> Manage Spaces</a
+              >
+            </li>
+            <li>
+              <a href="admin-bookings.html"
+                ><i class="fas fa-bookmark"></i> Bookings</a
+              >
+            </li>
+            <li>
+              <a href="admin-support.html"><i class="fas fa-envelope"></i>User feedback</a>
+            </li>
+            <!-- <li><a href="users.html"><i class="fas fa-users"></i> Users</a></li> 
+            <li><a href="reports.html"><i class="fas fa-chart-line"></i> Reports</a></li>
+                    <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li> -->
+                <li><a href="reports.html"><i class="fas fa-chart-line"></i> Reports</a></li>      
+          </ul>
+        </nav>
+        <div class="logout">
+          <a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+          <button class="menu-toggle">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="admin-profile">
+            <img src="/api/placeholder/40/40" alt="Admin" />
+            <span id="admin-name"> </span>
+            <i class="fas fa-chevron-down"></i>
+          </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+          <div class="parking-header">
+            <h2 id="lot-name-heading">Your Parking Dashboard</h2>
+            <span class="parking-status">Online</span>
+          </div>
+
+          <div class="overview-cards">
+            <div class="card">
+              <div class="card-info">
+                <h3>Total Spaces</h3>
+                <h2>100</h2>
+              </div>
+              <div class="card-icon">
+                <i class="fas fa-parking"></i>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-info">
+                <h3>Active Bookings</h3>
+                <h2>85</h2>
+              </div>
+              <div class="card-icon">
+                <i class="fas fa-bookmark"></i>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-info">
+                <h3>Available Spaces</h3>
+                <h2>15</h2>
+              </div>
+              <div class="card-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-info">
+                <h3>Revenue (Today)</h3>
+                <h2>$1,275</h2>
+              </div>
+              <div class="card-icon">
+                <i class="fas fa-rupee-sign"></i> <!-- Changed from dollar-sign -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Bookings -->
+          <div class="dashboard-item">
+            <div class="item-header">
+              <h3>Recent Bookings</h3>
+              <a href="#" class="view-all">View All</a>
+            </div>
+            <div class="recent-bookings">
+              <table>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Slot</th>
+                    <th>Vehicle Type</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // ✅ Simple toggle for mobile menu
+      document.querySelector(".menu-toggle").addEventListener("click", function () {
+        document.querySelector(".sidebar").classList.toggle("active");
+      });
+    
+      // ✅ DOM Ready
+      document.addEventListener("DOMContentLoaded", async function () {
+        const ownerData = localStorage.getItem("owner");
+        if (!ownerData) {
+          alert("Please login first!");
+          return window.location.href = "admin-login.html";
+        }
+    
+        const owner = JSON.parse(ownerData);
+    
+        // ✅ Set admin name
+        document.getElementById("admin-name").textContent = owner.name || "Admin";
+        document.getElementById("admin-name-top").textContent = owner.name || "Admin";
+    
+        // ✅ Set lot name at the top of dashboard
+        try {
+          const lotRes = await fetch("http://localhost:5000/api/parking-lots", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ owner_id: owner.id })
+          });
+    
+          const lots = await lotRes.json();
+          if (Array.isArray(lots) && lots.length > 0) {
+            document.getElementById("lot-name-heading").textContent = `${lots[0].name} Dashboard`;
+          } else {
+            document.getElementById("lot-name-heading").textContent = "Your Parking Dashboard";
+          }
+        } catch (err) {
+          console.error("❌ Error loading lot name:", err);
+          document.getElementById("lot-name-heading").textContent = "Your Parking Dashboard";
+        }
+    
+        // ✅ Fetch dashboard stats
+        try {
+          const statsRes = await fetch("http://localhost:5000/api/dashboard/admin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ owner_id: owner.id })
+          });
+    
+          const stats = await statsRes.json();
+          const cards = document.querySelectorAll(".overview-cards .card");
+    
+          if (cards[0]) cards[0].querySelector("h2").innerText = stats.totalSpaces || 0;
+          if (cards[1]) cards[1].querySelector("h2").innerText = stats.activeBookings || 0;
+          if (cards[2]) cards[2].querySelector("h2").innerText = stats.availableSpaces || 0;
+          if (cards[3]) cards[3].querySelector("h2").innerText = `₹${stats.revenue || 0}`;
+        } catch (err) {
+          console.error("Error loading dashboard stats:", err);
+        }
+    
+        // ✅ Fetch recent bookings
+        try {
+          const res = await fetch("http://localhost:5000/api/bookings/adminList", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ owner_id: owner.id })
+          });
+    
+          const data = await res.json();
+          const tableBody = document.querySelector(".recent-bookings tbody");
+          tableBody.innerHTML = "";
+    
+          if (data.loanReq && Array.isArray(data.loanReq)) {
+            data.loanReq.forEach((booking) => {
+              const start = new Date(booking.time);
+              const end = new Date(booking.end_time);
+    
+              const startFormatted = start.toLocaleString("en-IN", {
+                dateStyle: "medium",
+                timeStyle: "short"
+              });
+    
+              const endFormatted = end.toLocaleString("en-IN", {
+                dateStyle: "medium",
+                timeStyle: "short"
+              });
+    
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                <td>${booking.user}</td>
+                <td>${booking.space}</td>
+                <td>${booking.vehicleType}</td>
+                <td>${startFormatted}</td>
+                <td>${endFormatted}</td>
+                <td><span class="status ${booking.status.toLowerCase()}">${booking.status}</span></td>
+              `;
+              tableBody.appendChild(tr);
+            });
+          } else {
+            console.log("No bookings found or invalid data format");
+          }
+        } catch (err) {
+          console.error("Error loading recent bookings:", err);
+        }
+    
+        // ✅ Logout functionality
+        const logoutBtn = document.querySelector(".logout a");
+        logoutBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          localStorage.removeItem("owner");
+          window.location.href = "admin-login.html";
+        });
+      });
+    </script>
+    
+    
+  </body>
+</html>

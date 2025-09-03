@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking - Register</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-control {
+            position: relative;
+        }
+        
+        .form-control i {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            color: #aaa;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .row .form-group {
+            flex: 1;
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .login {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        
+        .login a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        /* ▼ Paste this NEW style ▼ */
+.admin-link {
+    text-align: center;
+    margin: 15px 0;
+}
+.admin-link a {
+
+    text-decoration: none;
+    font-weight: 600;
+}
+.admin-link a:hover {
+    text-decoration: underline;
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo"><i class="fas fa-parking"></i> SmartPark</div>
+            <h1>Create an Account</h1>
+            <p>Join SmartParking to find and book parking spaces</p>
+        </div>
+        
+        <form id="registerForm">
+            <div class="row">
+                <div class="form-group">
+                    <div class="form-control">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="firstName" placeholder="First Name" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <div class="form-control">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="lastName" placeholder="Last Name" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Email Address" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="phone" placeholder="Phone Number" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="form-control">
+                    <i class="fas fa-car"></i>
+                    <input type="text" id="vehicleNumber" placeholder="Vehicle License Plate" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn">Register</button>
+        </form>
+
+        
+        <div class="login">
+            Already have an account? <a href="login.html">Login</a>
+        </div>
+          <div class="login">
+            Signup as admin? <a href="admin-signup.html">Signup </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+          e.preventDefault();
+      
+          const firstName = document.getElementById('firstName').value;
+          const lastName = document.getElementById('lastName').value;
+          const email = document.getElementById('email').value;
+          const phone = document.getElementById('phone').value;
+          const password = document.getElementById('password').value;
+          const confirmPassword = document.getElementById('confirmPassword').value;
+          const vehicleNumber = document.getElementById('vehicleNumber').value;
+      
+          if (password !== confirmPassword) {
+            alert("Passwords don't match!");
+            return;
+          }
+      
+          const userData = {
+            first_name: firstName,
+            last_name: lastName,
+            email: email,
+            phone: phone,
+            vehicle_number: vehicleNumber,
+            password: password
+          };
+      
+          try {
+            const response = await fetch("http://localhost:5000/api/users/register", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify(userData)
+            });
+      
+            const result = await response.json();
+      
+            if (response.ok) {
+              alert("✅ Registered successfully!");
+              window.location.href = "login.html";
+            } else {
+              alert("❌ " + (result.error || "Registration failed"));
+            }
+          } catch (error) {
+            alert("⚠️ Something went wrong: " + error.message);
+          }
+        });
+      </script>
+      
+</body>
+</html>

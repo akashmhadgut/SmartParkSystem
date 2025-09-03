@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartParking - Reset Password</title>
+</head>
+<body>
+    <div>
+        <h2>Set New Password</h2>
+        <form id="passwordResetForm">
+            <input type="hidden" id="token">
+            
+            <div>
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" required minlength="8">
+            </div>
+            
+            <div>
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" required minlength="8">
+            </div>
+            
+            <button type="submit">Update Password</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get token from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const token = urlParams.get('token');
+            
+            if (!token) {
+                document.getElementById('message').textContent = 'Invalid password reset link.';
+                document.getElementById('passwordResetForm').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('token').value = token;
+        });
+
+        document.getElementById('passwordResetForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const token = document.getElementById('token').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const messageEl = document.getElementById('message');
+            
+            // Client-side validation
+            if (newPassword !== confirmPassword) {
+                messageEl.textContent = 'Passwords do not match';
+                return;
+            }
+            
+            if (newPassword.length < 8) {
+                messageEl.textContent = 'Password must be at least 8 characters';
+                return;
+            }
+            
+            // Send to your backend API
+            try {
+                // Replace with your actual API endpoint
+                const response = await fetch('/api/reset-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        token,
+                        newPassword
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageEl.textContent = 'Password updated successfully! Redirecting to login...';
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    messageEl.textContent = result.message || 'Password reset failed';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                messageEl.textContent = 'An error occurred. Please try again.';
+            }
+        });
+    </script>
+</body>
+</html>

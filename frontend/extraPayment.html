@@ -1,0 +1,121 @@
+<!-- extraPayment.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extra Payment Required</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px;
+      background: #f8f9fa;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    h1 { color: #dc3545; }
+    .summary {
+      text-align: left;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+    button {
+      background: #28a745;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Extra Time Charges</h1>
+    <div class="summary" id="summaryBox">
+      Loading details...
+    </div>
+   <form id="payuForm" method="POST" action="https://test.payu.in/_payment">
+  <input type="hidden" name="key" id="key">
+  <input type="hidden" name="txnid" id="txnid">
+  <input type="hidden" name="amount" id="amount">
+  <input type="hidden" name="productinfo" id="productinfo">
+  <input type="hidden" name="firstname" id="firstname">
+  <input type="hidden" name="email" id="email">
+  <input type="hidden" name="phone" id="phone">
+  <input type="hidden" name="surl" value="http://localhost:5000/api/bookings/payment-success">
+  <input type="hidden" name="furl" value="http://localhost:5000/api/bookings/payment-failure">
+  <input type="hidden" name="hash" id="hash">
+  <button type="submit" id="payBtn">Pay Now with PayU</button>
+</form>
+
+  </div>
+
+  <script>
+const bookingId = localStorage.getItem("exitBookingId");
+const summaryBox = document.getElementById("summaryBox");
+
+let finalAmount = 0;
+
+fetch(`http://localhost:5000/api/bookings/${bookingId}/overstay-charge`)
+  .then(res => res.json())
+  .then(data => {
+    if (!data.success) throw new Error(data.message);
+
+    finalAmount = data.final_amount;
+
+    // Dummy data (replace with logged-in user's data)
+    const txnid = 'TXN' + Date.now();
+    const firstname = 'Akash';
+    const email = 'akash@example.com';
+    const phone = '9876543210';
+    const productinfo = 'Extra Parking Charges';
+
+    summaryBox.innerHTML = `
+      <strong>Booking ID:</strong> SP${bookingId}<br>
+      <strong>Original End Time:</strong> ${data.original_end_time}<br>
+      <strong>Checked Out:</strong> ${data.checked_out_at}<br>
+      <strong>Extra Hours:</strong> ${data.extra_hours} hr(s)<br>
+      <strong>Extra Charges:</strong> ₹${data.extra_charge}<br>
+      <strong>Total Final Amount:</strong> ₹${data.final_amount}<br>
+    `;
+
+    fetch('http://localhost:5000/api/payments/payu-hash', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ txnid, amount: finalAmount, productinfo, firstname, email })
+    })
+    .then(res => res.json())
+    .then(hashData => {
+      if (!hashData.success) throw new Error("Hash generation failed");
+
+      // Fill form
+      document.getElementById('key').value = 'VwC8oR';
+      document.getElementById('txnid').value = txnid;
+      document.getElementById('amount').value = finalAmount;
+      document.getElementById('productinfo').value = productinfo;
+      document.getElementById('firstname').value = firstname;
+      document.getElementById('email').value = email;
+      document.getElementById('phone').value = phone;
+      document.getElementById('hash').value = hashData.hash;
+    });
+  })
+  .catch(err => {
+    summaryBox.innerHTML = `<span style="color: red">❌ ${err.message}</span>`;
+    document.getElementById("payBtn").style.display = 'none';
+  });
+</script>
+
+</body>
+</html>

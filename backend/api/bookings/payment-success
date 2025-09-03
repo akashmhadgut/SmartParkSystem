@@ -1,0 +1,10 @@
+app.post('/api/bookings/payment-success', (req, res) => {
+  const { status, txnid, amount, mihpayid } = req.body;
+
+  if (status === 'success') {
+    // Mark booking as completed, insert exit data, etc.
+    res.redirect('/exitqr.html');
+  } else {
+    res.redirect('/payment-failed.html');
+  }
+});

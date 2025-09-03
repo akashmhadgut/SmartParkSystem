@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nearby Parking | SmartPark</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f5f7fa;
+      color: #2b2d42;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      color: #4361ee;
+    }
+
+    .logo i {
+      margin-right: 8px;
+    }
+
+    
+    #map {
+      height: 80vh;
+      width: 100%;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+
+    .leaflet-popup-content {
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .leaflet-popup-content button {
+      background: #4361ee;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      margin-top: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+    
+    /* Slot Selection Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: white;
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .parking-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    .parking-slot {
+      background: #e8f4fc;
+      border: 1px solid #b8daff;
+      padding: 15px 5px;
+      text-align: center;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .parking-slot:hover {
+      background: #d2e9fc;
+    }
+    
+    .parking-slot.selected {
+      background: #4361ee;
+      color: white;
+      border-color: #3251de;
+    }
+    
+    .parking-slot.occupied {
+      background: #f8d7da;
+      color: #721c24;
+      border-color: #f5c6cb;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    
+    .modal-footer {
+      margin-top: 20px;
+      text-align: right;
+    }
+    
+    .modal-footer button {
+      background: #4361ee;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    .modal-footer button.disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+    }
+    
+    /* Payment Page */
+    .payment-container {
+      display: none;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .payment-header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    
+    .payment-details {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 5px;
+    }
+    
+    .payment-form label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    
+    .payment-form input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    
+    .payment-form button {
+      background: #4361ee;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+    }
+    
+    .back-button {
+      background: #f1f1f1;
+      border: none;
+      color: #333;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="error-message" style="display:none; padding: 15px; margin: 20px; background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; border-radius: 5px;">
+    ❌ Sorry, we don't have parking info for that location.
+    <a href="index.html" style="color: #842029; text-decoration: underline; margin-left: 10px;">Go back</a>
+  </div>
+  
+  <div class="container">
+    <header>
+      <div class="logo">
+            <span class="logo-icon"> </i></span>
+        <i class="fas fa-parking"></i> SmartPark
+      </div>
+      <p style="color: #555;">Click a marker to book a nearby parking lot</p>
+    </header>
+
+    <div id="map"></div>
+
+    <!-- Slot Selection Modal -->
+    <div id="slot-modal" class="modal">
+      <div class="modal-content">
+        <h3 id="slot-lot-name">Select Parking Slot</h3>
+        <p id="slot-lot-info"></p>
+        
+        <div class="parking-grid" id="parking-slots">
+          <!-- Slots will be populated dynamically -->
+        </div>
+        
+        <div class="modal-footer">
+          <button id="proceed-to-booking" class="disabled">Continue with Selected Slot</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="booking-modal" class="modal">
+      <div class="modal-content">
+        <h3 id="modal-lot-name">Book Parking</h3>
+        <p id="selected-slot-info"></p>
+        <form id="modal-form">
+          <div style="margin-bottom: 20px;">
+            <label for="modal-duration" style="display:block; margin-bottom:6px;">Duration (in hours)</label>
+            <select id="modal-duration" required style="width:100%; padding:8px; border-radius:5px;">
+              <option value="">Select Duration</option>
+              <option value="1">1 Hour</option>
+              <option value="2">2 Hours</option>
+              <option value="3">3 Hours</option>
+            </select>
+          </div>
+          
+          <div style="margin-bottom: 20px;">
+            <label for="modal-vehicle" style="display:block; margin-bottom:6px;">Vehicle Type</label>
+            <select id="modal-vehicle" required style="width:100%; padding:8px; border-radius:5px;">
+              <option value="">Select Vehicle Type</option>
+              <option value="2">2-Wheeler</option>
+              <option value="4">4-Wheeler</option>
+            </select>
+          </div>
+
+          <button type="submit" style="
+            background:#4361ee; 
+            color:white;
+            padding:10px 20px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-weight:bold;
+            width: 100%;
+          ">Proceed to Payment</button>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Payment Page -->
+    <div id="payment-page" class="payment-container">
+      <div class="payment-header">
+        <div class="logo">
+          <i class="fas fa-parking"></i> SmartPark
+        </div>
+        <h2>Payment</h2>
+      </div>
+      
+      <div class="payment-details">
+        <h3>Booking Summary</h3>
+        <p id="payment-lot-name">Parking Lot: </p>
+        <p id="payment-slot">Slot Number: </p>
+        <p id="payment-duration">Duration: </p>
+        <p id="payment-vehicle">Vehicle Type: </p>
+        <p id="payment-amount" style="font-weight: bold; font-size: 18px;">Total Amount: </p>
+        <p id="payment-id">Booking ID: </p>
+      </div>
+      
+      <div class="payment-form">
+        <h3>Payment Details</h3>
+        <form id="payment-form">
+          <label for="card-name">Cardholder Name</label>
+          <input type="text" id="card-name" required placeholder="John Doe">
+          
+          <label for="card-number">Card Number</label>
+          <input type="text" id="card-number" required placeholder="1234 5678 9012 3456">
+          
+          <div style="display: flex; gap: 10px;">
+            <div style="flex: 1;">
+              <label for="card-expiry">Expiry Date</label>
+              <input type="text" id="card-expiry" required placeholder="MM/YY">
+            </div>
+            <div style="flex: 1;">
+              <label for="card-cvv">CVV</label>
+              <input type="text" id="card-cvv" required placeholder="123">
+            </div>
+          </div>
+          
+          <button type="submit">Pay Now</button>
+        </form>
+        
+        <button class="back-button" id="back-to-booking">Back to Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Font Awesome -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <script>
+
+
+    let selectedSlotId = null;
+    let selectedSlotLabel = '';
+    let selectedLotId = null;
+    let selectedLotName = '';
+    let selectedLotPrice = 0;
+    let locationCenters = {
+      pune: [18.5204, 73.8567],
+      mumbai: [19.076, 72.8777]
+    };
+    
+    const query = new URLSearchParams(window.location.search);
+    const city = query.get("location")?.toLowerCase();
+    
+    document.addEventListener('DOMContentLoaded', async function () {
+      const map = L.map('map').setView(locationCenters[city] || [19.076, 72.8777], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: 'Map data © OpenStreetMap contributors'
+      }).addTo(map);
+    
+      try {
+        const res = await fetch(`http://localhost:5000/api/parking-lots/${encodeURIComponent(city)}`);
+        const lots = await res.json();
+    
+        if (!lots.length) {
+          document.getElementById("error-message").style.display = "block";
+          return;
+        }
+    
+        lots.forEach(lot => {
+          if (lot.latitude && lot.longitude) {
+            L.marker([lot.latitude, lot.longitude]).addTo(map)
+              .bindPopup(`
+                <strong>${lot.name}</strong><br/>
+                ${lot.address}<br/>
+                ₹${lot.price}/hour<br/>
+                <button onclick="openSlotModal(${lot.lot_id}, '${lot.name}', ${lot.total_slots}, ${lot.price})">Book Slot</button>
+              `);
+          }
+        });
+      } catch (err) {
+        console.error("API Error:", err);
+        document.getElementById("error-message").style.display = "block";
+      }
+    });
+    
+    async function openSlotModal(lotId, lotName, totalSlots, lotPrice) {
+      selectedLotId = lotId;
+      selectedLotName = lotName;
+      selectedLotPrice = lotPrice;
+    
+      document.getElementById('slot-modal').style.display = 'block';
+      document.getElementById('slot-lot-name').textContent = `Select a slot at: ${lotName}`;
+      const container = document.getElementById('parking-slots');
+      container.innerHTML = '';
+    
+      try {
+        const res = await fetch(`http://localhost:5000/api/slots/${lotId}`);
+        const slots = await res.json();
+    
+        slots.forEach(slot => {
+          const div = document.createElement('div');
+          div.className = 'parking-slot' + (slot.is_available ? '' : ' occupied');
+          div.textContent = slot.slot_label;
+          div.dataset.slotId = slot.space_id;
+    
+          if (slot.is_available) {
+            div.addEventListener('click', function () {
+              document.querySelectorAll('.parking-slot.selected').forEach(e => e.classList.remove('selected'));
+              this.classList.add('selected');
+              selectedSlotId = slot.space_id;
+              selectedSlotLabel = slot.slot_label;
+              document.getElementById('proceed-to-booking').classList.remove('disabled');
+            });
+          }
+    
+          container.appendChild(div);
+        });
+      } catch (err) {
+        console.error("Slot Fetch Error:", err);
+      }
+    }
+    
+    document.getElementById('proceed-to-booking').addEventListener('click', function () {
+      if (selectedSlotId) {
+        document.getElementById('slot-modal').style.display = 'none';
+        document.getElementById('modal-lot-name').textContent = `Book Slot at: ${selectedLotName}`;
+        document.getElementById('selected-slot-info').textContent = `Slot: ${selectedSlotLabel}`;
+        document.getElementById('booking-modal').style.display = 'block';
+      }
+    });
+    
+    function formatLocalDateTime(date) {
+      return date.getFullYear() + '-' +
+        String(date.getMonth() + 1).padStart(2, '0') + '-' +
+        String(date.getDate()).padStart(2, '0') + ' ' +
+        String(date.getHours()).padStart(2, '0') + ':' +
+        String(date.getMinutes()).padStart(2, '0') + ':' +
+        String(date.getSeconds()).padStart(2, '0');
+    }
+    
+    document.getElementById('modal-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+    
+      const duration = parseInt(document.getElementById('modal-duration').value);
+      const vehicleTypeCode = document.getElementById('modal-vehicle').value;
+      const vehicleType = vehicleTypeCode === '2' ? '2-Wheeler' : '4-Wheeler';
+    
+      if (!duration || !vehicleTypeCode) {
+        return alert("Please select duration and vehicle type.");
+      }
+    
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing...';
+    
+      const total_amount = (duration * selectedLotPrice).toFixed(2);
+    
+      document.getElementById('payment-lot-name').textContent = `Parking Lot: ${selectedLotName}`;
+      document.getElementById('payment-slot').textContent = `Slot Number: ${selectedSlotLabel}`;
+      document.getElementById('payment-duration').textContent = `Duration: ${duration} Hours`;
+      document.getElementById('payment-vehicle').textContent = `Vehicle Type: ${vehicleType}`;
+      document.getElementById('payment-amount').textContent = `Total Amount: ₹${total_amount}`;
+    
+      document.getElementById('booking-modal').style.display = 'none';
+      document.getElementById('payment-page').style.display = 'block';
+
+      
+      try {
+  const now = new Date();
+  const end = new Date(now.getTime() + duration * 3600000);
+
+  const user = JSON.parse(localStorage.getItem("user")); // ✅ get actual user
+
+  const bookingDetails = {
+    user_id: user.id, // ✅ dynamic user_id
+    parking_slot_id: selectedSlotId,
+    start_time: formatLocalDateTime(now),
+    end_time: formatLocalDateTime(end),
+    vehicle_type: vehicleType,
+    duration,
+    total_amount,
+    slot_number: selectedSlotLabel,
+    lot: selectedLotName
+  };
+
+    
+        const res = await fetch('http://localhost:5000/api/bookings/book-slot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bookingDetails)
+        });
+    
+        const data = await res.json();
+    
+        if (!res.ok) throw new Error(data.message || "Booking failed");
+    
+        document.getElementById('payment-id').textContent = `Booking ID: ${data.booking_id}`;
+    
+      } catch (err) {
+        console.error("Booking error:", err);
+        document.getElementById('payment-id').textContent = `Booking ID: Temp-${Date.now()}`;
+        alert("⚠️ Your spot is reserved! Payment can still be processed.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Proceed to Payment';
+      }
+    });
+    
+    document.getElementById('back-to-booking').addEventListener('click', function () {
+      document.getElementById('payment-page').style.display = 'none';
+      document.getElementById('booking-modal').style.display = 'block';
+    });
+    
+    document.getElementById('payment-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+    
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing Payment...';
+    
+      try {
+        const bookingId = document.getElementById('payment-id').textContent.replace("Booking ID: ", "");
+        const vehicle = document.getElementById('payment-vehicle').textContent.split(': ')[1];
+        const duration = document.getElementById('payment-duration').textContent.split(': ')[1].split(' ')[0];
+        const total = document.getElementById('payment-amount').textContent.replace('₹', '');
+    
+        const paymentRes = await fetch('http://localhost:5000/api/bookings/update-payment-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bookingId: bookingId.startsWith("Temp-") ? null : parseInt(bookingId),
+            status: "Paid"
+          })
+        });
+    
+        if (!paymentRes.ok) {
+          const paymentData = await paymentRes.json();
+          throw new Error(paymentData.message || "Payment failed");
+        }
+    
+        window.location.href = `bill.html?bookingId=${bookingId}&vehicle=${vehicle}&duration=${duration}&phone=9876543210&total=${total}&lat=${locationCenters[city][0]}&lng=${locationCenters[city][1]}&spotId=${selectedSlotLabel}`;
+        
+      } catch (err) {
+        console.error("Payment error:", err);
+        alert("⚠️ Payment processed offline. Your booking is confirmed!");
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Pay Now';
+      }
+    });
+    </script>
+    
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

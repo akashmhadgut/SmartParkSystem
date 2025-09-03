@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | SmartPark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        /* Google Font Import */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        /* Base Styles */
+        :root {
+            --primary-color: #3498db;
+            --primary-dark: #2980b9;
+            --secondary-color: #2ecc71;
+            --text-color: #1b1b1b;
+            --text-light: #3a3939;
+            --white: #ffffff;
+            --light-gray: #f5f5f5;
+            --gray: #ddd;
+            --dark-gray: #888;
+            --border-color: #eaeaea;
+            --sidebar-width: 250px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+            background-color: #f8f9fa;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        h1, h2, h3, h4 {
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--white);
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-icon {
+            margin-right: 10px;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav ul li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav ul li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .sidebar-nav ul li a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-nav ul li a:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+            color: var(--primary-color);
+        }
+
+        .sidebar-nav ul li.active a {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+            font-weight: 500;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .logout-btn i {
+            margin-right: 10px;
+        }
+
+        .logout-btn:hover {
+            color: #e74c3c;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            background-color: #f8f9fa;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 30px;
+            background-color: var(--white);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--light-gray);
+            border-radius: 30px;
+            padding: 5px 15px;
+            width: 300px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: none;
+            outline: none;
+            padding: 8px;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .search-bar button {
+            background: none;
+            border: none;
+            color: var(--dark-gray);
+            cursor: pointer;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #e74c3c;
+            color: var(--white);
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .user-profile img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Bookings Content */
+        .bookings-content {
+            padding: 30px;
+        }
+
+        /* Section styles */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-header h2 {
+            margin-bottom: 0;
+        }
+
+        .booking-section {
+            margin-bottom: 40px;
+        }
+
+        /* Booking Status */
+        .booking-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-right: 10px;
+        }
+
+        .booking-status.active {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+        }
+
+        .booking-status.completed {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+        }
+
+        /* Booking Cards */
+        .bookings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .booking-card {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .booking-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .booking-card.active-booking {
+            border-left: 4px solid var(--primary-color);
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        .booking-details {
+            flex: 1;
+        }
+
+        .booking-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .booking-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .info-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .booking-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .qr-code {
+            margin-left: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .qr-code img {
+            display: block;
+            width: 100px;
+            height: 100px;
+        }
+
+        .time-remaining {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 5px;
+        }
+
+        .page-link {
+            padding: 8px 14px;
+            border-radius: 4px;
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .page-link:hover {
+            background-color: var(--light-gray);
+        }
+
+        .page-link.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .dashboard-container.sidebar-open .sidebar {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .search-bar {
+                width: auto;
+            }
+            
+            .booking-info {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+        @media screen and (max-width: 576px) {
+            .top-bar {
+                padding: 15px;
+            }
+            
+            .bookings-content {
+                padding: 20px 15px;
+            }
+            
+            .search-bar {
+                display: none;
+            }
+            
+            .booking-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-icon"><i class="fas fa-parking"></i></span>
+          <span class="logo-text">SmartPark</span>
+        </div>
+        <nav class="sidebar-nav">
+          <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="index.html"><i class="fas fa-search"></i><span>Find Parking</span></a></li>
+            <li class="active"><a href="bookings.html"><i class="fas fa-ticket-alt"></i><span>My Bookings</span></a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i><span>Profile</span></a></li>
+            <li><a href="help.html"><i class="fas fa-question-circle"></i><span>Help & Support</span></a></li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <a href="#" class="logout-btn"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+        </div>
+      </aside>
+  
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+          <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+          <div class="search-bar">
+            <input type="text" placeholder="Search bookings..." />
+            <button><i class="fas fa-search"></i></button>
+          </div>
+          <div class="user-actions">
+            <div class="notifications">
+              <button class="icon-btn"><i class="fas fa-bell"></i><span class="badge">2</span></button>
+            </div>
+            <div class="user-profile">
+              <img src="/api/placeholder/32/32" alt="Profile Picture" />
+              <span id="userName">John Doe</span>
+            </div>
+          </div>
+        </header>
+  
+        <!-- My Bookings Content -->
+        <div class="bookings-content">
+          <h1>My Bookings</h1>
+  
+          <!-- Active Bookings Section -->
+          <div class="booking-section">
+            <div class="section-header"><h2>Active Bookings</h2></div>
+            <div class="bookings-list" id="activeBookings"></div>
+          </div>
+  
+          <!-- Completed Bookings Section -->
+          <div class="booking-section">
+            <div class="section-header"><h2>Completed Bookings</h2></div>
+            <div class="bookings-list" id="completedBookings"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const menuToggle = document.querySelector(".menu-toggle");
+    const dashboardContainer = document.querySelector(".dashboard-container");
+    const logoutBtn = document.querySelector(".logout-btn");
+
+    menuToggle.addEventListener("click", () => {
+      dashboardContainer.classList.toggle("sidebar-open");
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "login.html";
+    });
+
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user) {
+      alert("⚠️ User not found. Please login again.");
+      window.location.href = "login.html";
+      return;
+    }
+
+    const nameEl = document.getElementById("userName");
+    if (nameEl) nameEl.textContent = user.name;
+
+    fetch(`http://localhost:5000/api/bookings/user/${user.id}/separated`)
+      .then((res) => res.json())
+      .then((data) => {
+        const activeBookings = data.activeBookings || [];
+        const completedBookings = data.completedBookings || [];
+
+        const activeContainer = document.getElementById("activeBookings");
+        const completedContainer = document.getElementById("completedBookings");
+
+        activeBookings.forEach((b) => renderBookingCard(b, activeContainer, true));
+        completedBookings.forEach((b) => renderBookingCard(b, completedContainer, false));
+      })
+      .catch((err) => {
+        console.error("Error fetching bookings:", err);
+        alert("Failed to load your bookings.");
+      });
+
+    function renderBookingCard(b, container, isActive) {
+      const start = new Date(b.start_time);
+      const end = new Date(b.end_time);
+
+      const card = document.createElement("div");
+      card.className = `booking-card ${isActive ? "active-booking" : ""}`;
+
+      card.innerHTML = `
+        <div class="booking-details">
+          <div class="booking-title">
+            <h3>${b.lot}</h3>
+            <span class="booking-status ${isActive ? "active" : "completed"}">
+              ${isActive ? "Active" : "Completed"}
+            </span>
+          </div>
+          <div class="booking-info">
+            <div class="info-item"><i class="fas fa-calendar"></i>
+              <span>${formatTime(start)} - ${formatTime(end)}</span>
+            </div>
+            <div class="info-item"><i class="fas fa-car"></i>
+              <span>${b.vehicle_type || "Vehicle"}</span>
+            </div>
+            <div class="info-item"><i class="fas fa-tag"></i>
+              <span>Total: ₹${b.total_amount}</span>
+            </div>
+            <div class="info-item"><i class="fas fa-hashtag"></i>
+              <span>Booking ID: SP${b.booking_id}</span>
+            </div>
+            <div class="info-item"><i class="fas fa-parking"></i>
+              <span>Slot: ${b.slot_number}</span>
+            </div>
+          </div>
+        </div>
+        <div class="booking-actions">
+          <button class="btn btn-secondary">View Details</button>
+          ${
+            isActive
+              ? `
+            <button class="btn btn-primary" onclick="openExtendModal(${b.booking_id})">Extend Time</button>
+            <button class="btn btn-danger" onclick="endBooking(${b.booking_id})">End Booking</button>
+          `
+              : ""
+          }
+          <div class="qr-code" id="qr-${b.booking_id}"></div>
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      new QRCode(document.getElementById(`qr-${b.booking_id}`), {
+        text: `Booking ID: SP${b.booking_id}\nLot: ${b.lot}\nSlot: ${b.slot_number}\nTime: ${formatTime(start)} - ${formatTime(end)}`,
+        width: 100,
+        height: 100,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H,
+      });
+    }
+
+    function formatTime(date) {
+      return date.toLocaleString("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    }
+
+    window.openExtendModal = function (bookingId) {
+      alert(`🕒 Extend time clicked for booking ID: SP${bookingId}`);
+    };
+
+    window.endBooking = function (bookingId) {
+      const confirmEnd = confirm(`Are you sure you want to end booking SP${bookingId} early?`);
+      if (confirmEnd) {
+        localStorage.setItem("exitBookingId", bookingId);
+        window.location.href = "exitqr.html";
+      }
+    };
+  });
+</script> -->
+    
+
+<!-- /* full updated script of bookings.html */ -->
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const menuToggle = document.querySelector(".menu-toggle");
+  const dashboardContainer = document.querySelector(".dashboard-container");
+  const logoutBtn = document.querySelector(".logout-btn");
+
+  menuToggle.addEventListener("click", () => {
+    dashboardContainer.classList.toggle("sidebar-open");
+  });
+
+  logoutBtn.addEventListener("click", () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+  });
+
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (!user) {
+    alert("⚠️ User not found. Please login again.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  const nameEl = document.getElementById("userName");
+  if (nameEl) nameEl.textContent = user.name;
+
+  fetch(`http://localhost:5000/api/bookings/user/${user.id}/separated`)
+    .then((res) => res.json())
+    .then((data) => {
+      const activeBookings = data.activeBookings || [];
+      const completedBookings = data.completedBookings || [];
+
+      const activeContainer = document.getElementById("activeBookings");
+      const completedContainer = document.getElementById("completedBookings");
+
+      activeBookings.forEach((b) => renderBookingCard(b, activeContainer, true));
+      completedBookings.forEach((b) => renderBookingCard(b, completedContainer, false));
+    })
+    .catch((err) => {
+      console.error("Error fetching bookings:", err);
+      alert("Failed to load your bookings.");
+    });
+
+  function renderBookingCard(b, container, isActive) {
+    const start = new Date(b.start_time);
+    const end = new Date(b.end_time);
+
+    const card = document.createElement("div");
+    card.className = `booking-card ${isActive ? "active-booking" : ""}`;
+
+    card.innerHTML = `
+      <div class="booking-details">
+        <div class="booking-title">
+          <h3>${b.lot}</h3>
+          <span class="booking-status ${isActive ? "active" : "completed"}">
+            ${isActive ? "Active" : "Completed"}
+          </span>
+        </div>
+        <div class="booking-info">
+          <div class="info-item"><i class="fas fa-calendar"></i>
+            <span>${formatTime(start)} - ${formatTime(end)}</span>
+          </div>
+          <div class="info-item"><i class="fas fa-car"></i>
+            <span>${b.vehicle_type || "Vehicle"}</span>
+          </div>
+          <div class="info-item"><i class="fas fa-tag"></i>
+            <span>Total: ₹${b.total_amount}</span>
+          </div>
+          <div class="info-item"><i class="fas fa-hashtag"></i>
+            <span>Booking ID: SP${b.booking_id}</span>
+          </div>
+          <div class="info-item"><i class="fas fa-parking"></i>
+            <span>Slot: ${b.slot_number}</span>
+          </div>
+        </div>
+      </div>
+      <div class="booking-actions">
+        <button class="btn btn-secondary">View Details</button>
+        ${
+          isActive
+            ? `
+          <button class="btn btn-primary" onclick="openExtendModal(${b.booking_id})">Extend Time</button>
+          <button class="btn btn-danger" onclick="endBooking(${b.booking_id})">End Booking</button>
+        `
+            : ""
+        }
+        <div class="qr-code" id="qr-${b.booking_id}"></div>
+      </div>
+    `;
+
+    container.appendChild(card);
+
+    new QRCode(document.getElementById(`qr-${b.booking_id}`), {
+      text: `Booking ID: SP${b.booking_id}\nLot: ${b.lot}\nSlot: ${b.slot_number}\nTime: ${formatTime(start)} - ${formatTime(end)}`,
+      width: 100,
+      height: 100,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H,
+    });
+  }
+
+  function formatTime(date) {
+    return date.toLocaleString("en-IN", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+
+  window.openExtendModal = function (bookingId) {
+    alert(`🕒 Extend time clicked for booking ID: SP${bookingId}`);
+  };
+
+  window.endBooking = function (bookingId) {
+    const confirmEnd = confirm(`Are you sure you want to end booking SP${bookingId} early?`);
+    if (confirmEnd) {
+      localStorage.setItem("exitBookingId", bookingId);
+      const now = new Date();
+
+      fetch(`http://localhost:5000/api/bookings/${bookingId}/overstay-charge`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && data.extra_hours > 0) {
+            window.location.href = "extraPayment.html";
+          } else {
+            window.location.href = "exitqr.html";
+          }
+        })
+        .catch((err) => {
+          console.error("Error checking overstay:", err);
+          alert("Something went wrong. Please try again.");
+        });
+    }
+  };
+});
+</script>
+
+  </body>
+  
+</html>

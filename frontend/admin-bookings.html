@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Bookings - Admin</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      padding: 20px;
+    }
+    h2 {
+      color: #1a73e8;
+      margin-bottom: 20px;
+    }
+    #search-bar {
+      margin-bottom: 15px;
+      padding: 10px;
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #f1f1f1;
+    }
+    .status {
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .Paid {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .Pending {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    .Cancelled {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>All Bookings</h2>
+    <a href="admin-dashboard.html" style="
+      background-color: #1a73e8;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: background 0.3s ease;
+    " onmouseover="this.style.backgroundColor='#1558b0'" onmouseout="this.style.backgroundColor='#1a73e8'">
+      ← Back to Dashboard
+    </a>
+  </div>
+  
+
+  <input type="text" id="search-bar" placeholder="Search by user or slot number..." />
+
+  <table>
+    <thead>
+      <tr>
+        <th>Booking ID</th>
+        <th>User</th>
+        <th>Slot</th>
+        <th>Vehicle Type</th>
+        <th>Start Time</th>
+        <th>End Time</th>
+        <th>Amount</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="bookings-table-body">
+      <!-- Bookings will be loaded here via JavaScript -->
+    </tbody>
+  </table>
+
+ <script>
+  let allBookings = [];
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const owner = JSON.parse(localStorage.getItem("owner"));
+    if (!owner || !owner.id) {
+      alert("Please login as admin.");
+      return window.location.href = "admin-login.html";
+    }
+
+    try {
+      const res = await fetch(`http://localhost:5000/api/bookings/owner/${owner.id}`);
+      allBookings = await res.json();
+      renderBookings(allBookings);
+    } catch (error) {
+      console.error("Error loading bookings:", error);
+      alert("Failed to load bookings.");
+    }
+
+    document.getElementById("search-bar").addEventListener("input", (e) => {
+      const searchValue = e.target.value.toLowerCase();
+      const filtered = allBookings.filter(b =>
+        (b.user_name && b.user_name.toLowerCase().includes(searchValue)) ||
+        (b.slot_number && b.slot_number.toLowerCase().includes(searchValue))
+      );
+      renderBookings(filtered);
+    });
+  });
+
+  function renderBookings(bookings) {
+    const tbody = document.getElementById("bookings-table-body");
+    tbody.innerHTML = "";
+
+    bookings.forEach(b => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${b.booking_id}</td>
+        <td>${b.user_name || 'Unknown'}</td>
+        <td>${b.slot_number}</td>
+        <td>${b.vehicle_type}</td>
+        <td>${new Date(b.start_time).toLocaleString()}</td>
+        <td>${new Date(b.end_time).toLocaleString()}</td>
+        <td>₹${b.total_amount}</td>
+        <td><span class="status ${b.payment_status.toLowerCase()}">${b.payment_status}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+</script>
+
+</body>
+</html>

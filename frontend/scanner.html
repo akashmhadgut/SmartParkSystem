@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Scanner - Smart Parking</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+    }
+
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 20px 20px 0 0;
+    }
+
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .scanner-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      color: #7f8c8d;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+
+    #reader {
+      margin: 0 auto 2rem;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    #reader video {
+      border-radius: 15px;
+    }
+
+    .scanner-frame {
+      position: relative;
+      display: inline-block;
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+    }
+
+    .loading-indicator {
+      display: none;
+      color: #667eea;
+      font-size: 1.1rem;
+      margin: 1rem 0;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 0.5rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    #result {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 15px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+      border: 2px dashed #e0e0e0;
+      color: #6c757d;
+      transition: all 0.3s ease;
+    }
+
+    .result-success {
+      background: linear-gradient(135deg, #d4edda, #c3e6cb) !important;
+      border-color: #28a745 !important;
+      color: #155724 !important;
+      animation: pulse 0.5s ease-in-out;
+    }
+
+    .result-error {
+      background: linear-gradient(135deg, #f8d7da, #f1b0b7) !important;
+      border-color: #dc3545 !important;
+      color: #721c24 !important;
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .status-icon {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+
+    .instructions {
+      background: #e8f4f8;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      color: #2c3e50;
+      font-size: 0.95rem;
+    }
+
+    .scan-button {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .scan-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .scan-button:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1.5rem;
+        margin: 1rem;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        font-size: 1rem;
+      }
+
+      #reader {
+        width: 100% !important;
+      }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, #5a6fd8, #6a4190);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>
+      <span class="scanner-icon">📱</span>
+      Entry Scanner
+    </h1>
+    <p class="subtitle">Scan your booking QR code to verify and get your parking slot</p>
+    
+    <div class="instructions">
+      💡 <strong>Instructions:</strong> Position the QR code within the scanner frame and wait for automatic detection
+    </div>
+
+    <div class="scanner-frame">
+      <div id="reader"></div>
+    </div>
+
+    <div class="loading-indicator" id="loading">
+      <div class="loading-spinner"></div>
+      Processing your booking...
+    </div>
+
+    <div id="result">
+      <span>🎯 Ready to scan your QR code</span>
+    </div>
+
+    <button class="scan-button" id="rescanBtn" onclick="restartScanner()">
+      🔄 Scan Another Code
+    </button>
+  </div>
+
+  <script>
+    let html5QrcodeScanner;
+    let isScanning = true;
+
+    function onScanSuccess(decodedText, decodedResult) {
+      if (!isScanning) return;
+      
+      isScanning = false;
+      html5QrcodeScanner.clear();
+      
+      // Show loading indicator
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('result').innerHTML = '<span>🔍 QR Code detected, processing...</span>';
+      document.getElementById('result').className = '';
+
+      // Parse the JSON from the scanned QR code
+      let data;
+      try {
+        data = JSON.parse(decodedText);
+      } catch (e) {
+        showError("❌ Invalid QR code format. Please scan a valid booking QR code.");
+        return;
+      }
+
+      const bookingId = data.booking_id;
+      if (!bookingId) {
+        showError("❌ Booking ID not found in QR code. Please scan a valid booking QR code.");
+        return;
+      }
+
+      document.getElementById('result').innerHTML = `
+        <div>
+          <span class="status-icon">🎫</span>
+          <strong>Booking ID:</strong> ${bookingId}
+          <br><br>
+          <span class="status-icon">⏳</span>
+          Verifying booking...
+        </div>
+      `;
+
+      // Call the backend using only booking ID
+      fetch(`http://localhost:5000/api/bookings/verify/${bookingId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('loading').style.display = 'none';
+        
+        if (data.success) {
+          showSuccess(`
+            <div>
+              <span class="status-icon">✅</span>
+              <strong>Verification Successful!</strong>
+              <br><br>
+              <span class="status-icon">🅿️</span>
+              <strong>Assigned Slot:</strong> ${data.assigned_slot}
+              <br><br>
+              <span style="font-size: 0.9rem; opacity: 0.8;">
+                Please proceed to your assigned parking slot
+              </span>
+            </div>
+          `);
+        } else {
+          showError(`
+            <div>
+              <span class="status-icon">❌</span>
+              <strong>Verification Failed</strong>
+              <br><br>
+              <span class="status-icon">ℹ️</span>
+              ${data.message || 'Unknown error occurred'}
+            </div>
+          `);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById('loading').style.display = 'none';
+        showError(`
+          <div>
+            <span class="status-icon">🔌</span>
+            <strong>Connection Error</strong>
+            <br><br>
+            <span class="status-icon">⚠️</span>
+            Unable to verify booking. Please check your internet connection.
+          </div>
+        `);
+      });
+    }
+
+    function onScanFailure(error) {
+      // Ignore scan failures as they're normal when no QR code is detected
+    }
+
+    function showSuccess(message) {
+      const resultElement = document.getElementById('result');
+      resultElement.innerHTML = message;
+      resultElement.className = 'result-success';
+      document.getElementById('rescanBtn').style.display = 'inline-block';
+    }
+
+    function showError(message) {
+      const resultElement = document.getElementById('result');
+      resultElement.innerHTML = message;
+      resultElement.className = 'result-error';
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('rescanBtn').style.display = 'inline-block';
+    }
+
+    function restartScanner() {
+      isScanning = true;
+      document.getElementById('rescanBtn').style.display = 'none';
+      document.getElementById('result').innerHTML = '<span>🎯 Ready to scan your QR code</span>';
+      document.getElementById('result').className = '';
+      document.getElementById('loading').style.display = 'none';
+      
+      html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader", 
+        { 
+          fps: 10, 
+          qrbox: { width: 250, height: 250 },
+          aspectRatio: 1.0,
+          showTorchButtonIfSupported: true,
+          showZoomSliderIfSupported: true,
+          defaultZoomValueIfSupported: 1.0
+        }
+      );
+      
+      html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    }
+
+    // Initialize scanner when page loads
+    window.addEventListener('load', function() {
+      restartScanner();
+    });
+  </script>
+</body>
+</html>
